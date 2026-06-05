@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Titanic Survival Prediction</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+    <div class="container">
+        <div class="card">
+            <h1>Titanic Survival Prediction</h1>
+            <p class="subtitle">Predict whether a passenger would survive the Titanic disaster.</p>
+
+            <form id="predictForm">
+
+                <div class="form-group">
+                    <label>Pclass</label>
+                    <input type="number" id="Pclass" min="1" max="3" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Sex</label>
+                    <select id="Sex" required>
+                        <option value="">Choose Gender</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Age</label>
+                    <input type="number" id="Age" step="0.1" required>
+                </div>
+
+                <div class="form-group">
+                    <label>SibSp</label>
+                    <input type="number" id="SibSp" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Parch</label>
+                    <input type="number" id="Parch" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Fare</label>
+                    <input type="number" id="Fare" step="0.01" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Embarked</label>
+                    <select id="Embarked" required>
+                        <option value="">Choose Port</option>
+                        <option value="C">Cherbourg (C)</option>
+                        <option value="Q">Queenstown (Q)</option>
+                        <option value="S">Southampton (S)</option>
+                    </select>
+                </div>
+
+                <button type="submit">Predict</button>
+
+            </form>
+
+            <div id="result" class="result hidden"></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById("predictForm").addEventListener("submit", async (e) => {
+            e.preventDefault();
+
+            const data = {
+                Pclass: Number(document.getElementById("Pclass").value),
+                Sex: document.getElementById("Sex").value,
+                Age: Number(document.getElementById("Age").value),
+                SibSp: Number(document.getElementById("SibSp").value),
+                Parch: Number(document.getElementById("Parch").value),
+                Fare: Number(document.getElementById("Fare").value),
+                Embarked: document.getElementById("Embarked").value
+            };
+
+            const resultDiv = document.getElementById("result");
+
+            try {
+                const response = await fetch("/predict", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(data)
+                });
+
+                const result = await response.json();
+
+                if (result.status === "success") {
+
+                    const predictionText =
+                        result.prediction === 1
+                        ? "Passenger Survived ✅"
+                        : "Passenger Did Not Survive ❌";
+
+                    resultDiv.innerHTML = `
+                        <h3>${predictionText}</h3>
+                        <p><strong>Probability:</strong> ${(result.probability_survival * 100).toFixed(1)}%</p>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        <h3>Error</h3>
+                        <p>${result.message}</p>
+                    `;
+                }
+
+                resultDiv.classList.remove("hidden");
+
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    <h3>Error</h3>
+                    <p>${error.message}</p>
+                `;
+                resultDiv.classList.remove("hidden");
+            }
+        });
+    </script>
+
+</body>
+</html>
